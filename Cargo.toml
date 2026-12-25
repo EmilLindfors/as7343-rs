@@ -1,0 +1,63 @@
+[package]
+name = "as7343"
+version = "0.1.0"
+edition = "2021"
+authors = ["Emil Lindfors"]
+description = "Platform-agnostic Rust driver for the AS7343 14-channel spectral sensor"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/EmilLindfors/as7343-rs"
+keywords = ["embedded-hal", "embedded-hal-driver", "as7343", "spectral", "no_std"]
+categories = ["embedded", "no-std", "hardware-support"]
+readme = "README.md"
+
+[dependencies]
+embedded-hal = { version = "1.0", optional = true }
+embedded-hal-async = { version = "1.0", optional = true }
+embedded-hal-bus = { version = "0.2", optional = true }
+defmt = { version = "1.0", optional = true }
+embassy-sync = { version = "0.7", optional = true }
+embassy-time = { version = "0.5", optional = true }
+embassy-futures = { version = "0.1", optional = true }
+futures = { version = "0.3", default-features = false, optional = true }
+async-stream = { version = "0.3", optional = true }
+heapless = "0.9"
+libm = "0.2"
+cobs = { version = "0.3", default-features = false, optional = true }
+zerocopy = { version =  "0.8.38", features = ["derive"] }
+
+[dev-dependencies]
+embedded-hal-mock = { version = "0.11", features = ["eh1"] }
+pollster = "0.4"
+# Provides a real (wall-clock) embassy-time driver so desktop test/example
+# executables can link when the `embassy-time` feature is enabled. embassy-time
+# requires a registered time-driver symbol; without one, `cargo test` with
+# `embassy-time`/`embassy-streaming` fails at link (unresolved `_embassy_time_now`).
+# A dev-dependency does not enable this crate's own `embassy-time` feature — the
+# `embassy_time` imports stay gated — it only supplies the driver for test builds.
+embassy-time = { version = "0.5", features = ["std", "generic-queue-64"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+linux-embedded-hal = "0.4"
+
+# Note: defmt-03 feature requires an embedded target with defmt logger implementation.
+# For unit tests on desktop, run: cargo test --features "blocking,async,embassy-interrupt,embassy-time,embassy-streaming"
+
+[features]
+default = ["blocking", "async"]
+blocking = ["dep:embedded-hal"]
+async = ["dep:embedded-hal-async"]
+shared-bus = ["blocking", "dep:embedded-hal-bus"]
+async-stream = ["async", "dep:futures", "dep:async-stream"]
+embassy-interrupt = ["async", "dep:embassy-sync"]
+embassy-time = ["async", "dep:embassy-time"]
+embassy-streaming = ["embassy-interrupt", "embassy-time", "dep:embassy-sync", "dep:embassy-futures"]
+defmt-03 = ["dep:defmt", "heapless/defmt"]
+wire = ["dep:cobs"]
+
+[[example]]
+name = "embassy_std"
+required-features = ["async"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

@@ -1,0 +1,10 @@
+# Cargo configuration for AS7343 driver
+
+[alias]
+# Run tests without defmt (defmt requires embedded target)
+test-lib = "test --features blocking,async,embassy-interrupt,embassy-time,embassy-streaming"
+
+# Run all checks before committing
+check-all = "check --all-features"
+clippy-all = "clippy --all-features"
+fmt-check = "fmt -- --check"
